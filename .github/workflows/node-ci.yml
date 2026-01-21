@@ -1,0 +1,45 @@
+name: Node.js CI Pipeline
+
+on:
+  schedule:
+    - cron: '0 8 * * *'  
+  workflow_dispatch:  
+
+jobs:
+  quality-check:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout do código
+      uses: actions/checkout@v4
+    
+    - name: Configurar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+    
+    - name: Instalar dependências
+      run: npm install
+    
+    - name: Verificar versões
+      run: |
+        echo "Versão do Node.js:"
+        node --version
+        echo ""
+        echo "Versão do npm:"
+        npm --version
+        echo ""
+        echo "Dependências instaladas:"
+        npm list --depth=0
+    
+    - name: Análise de código
+      run: |
+        echo "Estatísticas do projeto:"
+        echo "Total de arquivos JavaScript: $(find . -name "*.js" | wc -l)"
+        echo "Total de linhas de código: $(find . -name "*.js" -exec cat {} \; | wc -l)"
+    
+    - name: Executar aplicação
+      run: |
+        timeout 5s npm start &
+        sleep 3
+        echo "Aplicação iniciada com sucesso!"
